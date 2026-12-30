@@ -1,0 +1,23 @@
+{
+  "tabWidth": 4,
+  "useTabs": true,
+  "trailingComma": "none",
+  "endOfLine": "lf",
+  "bracketSpacing": true,
+  "bracketSameLine": false,
+  "singleAttributePerLine": false,
+  "htmlWhitespaceSensitivity": "ignore",
+  "vueIndentScriptAndStyle": false,
+  "arrowParens": "avoid",
+  "quoteProps": "as-needed",
+  "jsxSingleQuote": false,
+  "proseWrap": "preserve",
+  "embeddedLanguageFormatting": "auto",
+  "objectWrap": "preserve",
+  "singleQuote": true,
+  "semi": true,
+  "printWidth": 100,
+  "plugins": [
+    "./.team-format/prettier-plugin.cjs"
+  ]
+}
