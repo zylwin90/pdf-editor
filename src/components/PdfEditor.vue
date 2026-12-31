@@ -10,7 +10,6 @@ import {
   watch,
 } from 'vue';
 import {
-  FileText,
   Eye,
   Download,
   Type,
@@ -29,6 +28,7 @@ import DocumentViewport from './DocumentViewport.vue';
 import PageThumbnails from './PageThumbnails.vue';
 import SignatureDialog from './SignatureDialog.vue';
 import OutputPreviewDialog from './OutputPreviewDialog.vue';
+import BrandLogo from './BrandLogo.vue';
 import FontPicker from './FontPicker.vue';
 import TextStyleButtons from './TextStyleButtons.vue';
 import FontWeightPicker from './FontWeightPicker.vue';
@@ -569,7 +569,7 @@ onUnmounted(() => {
     />
     <header class="header">
       <div class="brand">
-        <FileText :size="22" />
+        <BrandLogo :size="28" />
         <strong>指尖PDF</strong>
       </div>
       <button
@@ -700,7 +700,7 @@ onUnmounted(() => {
     </header>
 
     <div v-if="!pdf" class="empty">
-      <FileText :size="48" />
+      <BrandLogo :size="68" />
       <h1>修改原文，或放置签署组件</h1>
       <p>打开本地 PDF，文件在浏览器内处理。</p>
       <button class="button primary" :disabled="busy" @click="fileInput?.click()">

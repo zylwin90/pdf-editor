@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig, loadEnv } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import zipPack from 'vite-plugin-zip-pack';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -28,7 +29,19 @@ export default defineConfig(({ mode }) => {
 			format: 'es',
 			rollupOptions: { output }
 		},
-		plugins: [vue()],
+		plugins: [
+			vue(),
+			zipPack({
+				inDir: 'dist',
+				outDir: 'dist-zip',
+				outFileName: 'dist.zip',
+				filter(_fileName, filePath, isDirectory) {
+					const relative = filePath.replace(/\\/g, '/').replace(/^dist\//, '');
+					if (relative === 'assets' || relative.startsWith('assets/')) return true;
+					return !isDirectory && (relative === 'index.html' || relative === 'favicon.svg');
+				}
+			})
+		],
 		resolve: {
 			alias: {
 				'@': fileURLToPath(new URL('./src', import.meta.url))
