@@ -1,19 +1,55 @@
-import { fileURLToPath, URL } from 'node:url'
+import { fileURLToPath, URL } from 'node:url';
 
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
+import { defineConfig, loadEnv } from 'vite';
+import vue from '@vitejs/plugin-vue';
 
 // https://vite.dev/config/
-export default defineConfig({
-  worker: { format: 'es' },
-  plugins: [
-    vue(),
-    vueDevTools(),
-  ],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-})
+export default defineConfig(({ mode }) => {
+	const env = loadEnv(mode, process.cwd(), 'VITE_');
+	const wasmBaseUrl = env.VITE_WASM_BASE_URL?.trim();
+	const normalizedWasmBase = wasmBaseUrl
+		? wasmBaseUrl.endsWith('/')
+			? wasmBaseUrl
+			: `${wasmBaseUrl}/`
+		: '';
+
+	const output = {
+		assetFileNames(assetInfo: { names?: string[] }) {
+			const name = assetInfo.names?.[0] ?? '';
+			if (/^mupdf-wasm.*\.wasm$/i.test(name)) {
+				return 'wasm/[name]-[hash][extname]';
+			}
+			return 'assets/[name]-[hash][extname]';
+		}
+	};
+
+	return {
+		worker: {
+			format: 'es',
+			rollupOptions: { output }
+		},
+		plugins: [vue()],
+		resolve: {
+			alias: {
+				'@': fileURLToPath(new URL('./src', import.meta.url))
+			}
+		},
+		build: {
+			rollupOptions: { output }
+		},
+		experimental: normalizedWasmBase
+			? {
+					renderBuiltUrl(filename, { type }) {
+						if (type === 'asset' && filename.startsWith('wasm/')) {
+							return `${normalizedWasmBase}${filename.slice('wasm/'.length)}`;
+						}
+						return { relative: true };
+					}
+				}
+			: undefined,
+		server: {
+			open: true,
+			host: '0.0.0.0'
+		}
+	};
+});
