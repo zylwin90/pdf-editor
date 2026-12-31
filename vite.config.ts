@@ -7,6 +7,8 @@ import zipPack from 'vite-plugin-zip-pack';
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, process.cwd(), 'VITE_');
+	const rawBase = env.VITE_BASE_URL?.trim() || '/';
+	const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 	const wasmBaseUrl = env.VITE_WASM_BASE_URL?.trim();
 	const normalizedWasmBase = wasmBaseUrl
 		? wasmBaseUrl.endsWith('/')
@@ -25,6 +27,7 @@ export default defineConfig(({ mode }) => {
 	};
 
 	return {
+		base,
 		worker: {
 			format: 'es',
 			rollupOptions: { output }
